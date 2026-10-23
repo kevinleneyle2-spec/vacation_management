@@ -35,7 +35,7 @@ class HomeViewModel @Inject constructor(
 
     private val _internalState = MutableStateFlow(VacationUiViewState())
 
-    private val _homeUiEvent = Channel<UiEvent>()
+    private val _homeUiEvent = Channel<UiEvent>(Channel.BUFFERED)
     val homeUiEvent = _homeUiEvent.receiveAsFlow()
 
     private val _isLoggedIn = MutableStateFlow(firebaseAuth.currentUser != null)

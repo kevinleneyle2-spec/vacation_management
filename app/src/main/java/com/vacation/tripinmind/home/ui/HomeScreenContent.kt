@@ -388,7 +388,10 @@ fun HomeScreenContent(
                             onClick = { onShowQrcode() }
                         ) {
                             Text(
-                                text = stringResource(R.string.homescreen_share_code_text) + vacationUiState.shareCode,
+                                text = stringResource(
+                                    R.string.homescreen_share_code_text,
+                                    vacationUiState.shareCode
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,

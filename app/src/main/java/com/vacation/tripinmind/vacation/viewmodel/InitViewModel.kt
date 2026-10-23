@@ -43,7 +43,7 @@ class InitViewModel @Inject constructor(
     private val _initValidation = MutableStateFlow(false)
     override val initValidation: StateFlow<Boolean> = _initValidation
 
-    private val _initUiEvent = Channel<UiEvent>()
+    private val _initUiEvent = Channel<UiEvent>(Channel.BUFFERED)
     val initUiEvent = _initUiEvent.receiveAsFlow()
 
     private val outputSdf = SimpleDateFormat("EEEE d MMMM yyyy", Locale.getDefault()).apply {
