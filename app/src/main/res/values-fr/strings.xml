@@ -79,4 +79,25 @@
     <string name="common_all_day_text">Toute la journée</string>">
     <string name="common_ok_button">OK</string>
     <string name="common_error_auth_message">Une erreur est apparue pendant l\'authentification.</string>
+
+    <string name="login_welcome_title">Heureux de vous revoir !</string>
+    <string name="login_title_description">Connectez-vous pour continuer à planifier vos vacances.</string>
+    <string name="login_email_label">Adresse e-mail</string>
+    <string name="login_password_label">Mot de passe</string>
+    <string name="login_remember_me_text">Se souvenir de moi</string>
+    <string name="login_forgot_password_text">Mot de passe oublié ?</string>
+    <string name="login_login_button">Se connecter</string>
+    <string name="login_continue_as_guest_button">Continuer en tant qu\'invité</string>
+    <string name="login_no_account_text">Vous n\'avez pas encore de compte ?\ </string>
+    <string name="login_sign_up_text">S\'inscrire</string>
+
+    <string name="signup_title">Créer un compte</string>
+    <string name="signup_title_description">Organisez vos vacances simplement.</string>
+    <string name="signup_username_label">Pseudo</string>
+    <string name="signup_email_label">Adresse e-mail</string>
+    <string name="signup_password_label">Mot de passe</string>
+    <string name="signup_password_description">8 caractères minimum</string>
+    <string name="signup_sign_up_button">Créer mon compte</string>
+    <string name="signup_already_have_account_text">Déjà un compte ?</string>
+    <string name="signup_sign_in_text">Se connecter</string>
 </resources>

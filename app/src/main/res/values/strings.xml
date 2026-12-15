@@ -79,4 +79,25 @@
     <string name="common_all_day_text">All day</string>">
     <string name="common_ok_button">OK</string>
     <string name="common_error_auth_message">An error occurred during authentication.</string>
+
+    <string name="login_welcome_title">Welcome Back !</string>
+    <string name="login_title_description">Sign in to continue planning your vacations.</string>
+    <string name="login_email_label">Email address</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_remember_me_text">Remember me</string>
+    <string name="login_forgot_password_text">Forgot password ?</string>
+    <string name="login_login_button">Login</string>
+    <string name="login_continue_as_guest_button">Continue as Guest</string>
+    <string name="login_no_account_text">Don\'t have an account ?\ </string>
+    <string name="login_sign_up_text">Sign up </string>
+
+    <string name="signup_title">Create an account</string>
+    <string name="signup_title_description">Plan your holidays with ease.</string>
+    <string name="signup_username_label">Username</string>
+    <string name="signup_email_label">Email address</string>
+    <string name="signup_password_label">Password</string>
+    <string name="signup_password_description">At least 8 characters</string>
+    <string name="signup_sign_up_button">Create my account</string>
+    <string name="signup_already_have_account_text">Already have an account ?</string>
+    <string name="signup_sign_in_text">Sign in</string>
 </resources>

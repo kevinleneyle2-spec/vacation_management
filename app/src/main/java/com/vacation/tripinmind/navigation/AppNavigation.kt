@@ -11,10 +11,18 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.vacation.tripinmind.details.ui.DetailsScreen
 import com.vacation.tripinmind.home.ui.HomeScreen
+import com.vacation.tripinmind.login.ui.LoginScreen
+import com.vacation.tripinmind.signup.ui.SignUpScreen
 import com.vacation.tripinmind.vacation.ui.ActivitiesScreen
 import com.vacation.tripinmind.vacation.ui.InitScreen
 import com.vacation.tripinmind.vacation.viewmodel.InitViewModel
 import kotlinx.serialization.Serializable
+
+@Serializable
+object LoginRoute
+
+@Serializable
+object SignUpRoute
 
 @Serializable
 object HomeRoute
@@ -36,8 +44,22 @@ object VacationCreationGraph
 
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = HomeRoute) {
-        composable<HomeRoute> {
+    NavHost(navController = navController, startDestination = LoginRoute) {
+        composable<LoginRoute> {
+            LoginScreen(
+                onHomeClick = { navController.navigate(HomeRoute) },
+                onSignUpClick = { navController.navigate(SignUpRoute) }
+            )
+        }
+
+        composable<SignUpRoute> {
+            SignUpScreen(
+                onSignUpClick = { navController.navigate(HomeRoute) },
+                onLoginClick = { navController.popBackStack() }
+            )
+        }
+
+       composable<HomeRoute> {
             HomeScreen(
                 onVacationDetailsClick = { vacationId, isShared ->
                     navController.navigate(DetailsRoute(vacationId, isShared))
