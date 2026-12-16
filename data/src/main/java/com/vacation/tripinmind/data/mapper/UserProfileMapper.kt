@@ -7,6 +7,11 @@ import com.vacation.tripinmind.model.UserProfile
 fun UserProfile.toDto(): UserProfileDto {
     return UserProfileDto(
         uuid = uuid,
+        username = username,
+        email = email,
+        photoUrl = photoUrl,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
         shareCode = shareCode
     )
 }
@@ -14,6 +19,11 @@ fun UserProfile.toDto(): UserProfileDto {
 fun UserProfile.toEntity(): UserProfileEntity {
     return UserProfileEntity(
         uuid = uuid,
+        username = username,
+        email = email,
+        photoUrl = photoUrl,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
         shareCode = shareCode
     )
 }
@@ -21,6 +31,11 @@ fun UserProfile.toEntity(): UserProfileEntity {
 fun UserProfileDto.toDomain(): UserProfile {
     return UserProfile(
         uuid = uuid,
+        username = username,
+        email = email,
+        photoUrl = photoUrl,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
         shareCode = shareCode
     )
 }
@@ -28,6 +43,11 @@ fun UserProfileDto.toDomain(): UserProfile {
 fun UserProfileEntity.toDomain(): UserProfile {
     return UserProfile(
         uuid = uuid,
+        username = username,
+        email = email,
+        photoUrl = photoUrl,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
         shareCode = shareCode
     )
 }

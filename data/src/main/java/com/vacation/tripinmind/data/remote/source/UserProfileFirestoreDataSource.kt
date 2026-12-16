@@ -31,8 +31,7 @@ class UserProfileFirestoreDataSource @Inject constructor(
         }
     }
 
-    override suspend fun addUserProfile(newCode: String, data: Map<String, String>) {
+    override suspend fun addUserProfile(newCode: String, data: Map<String, Any?>) {
         userProfileCollection.document(newCode).set(data).await()
-
     }
 }

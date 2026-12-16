@@ -17,6 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -26,10 +27,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         initSplashScreen()
         super.onCreate(savedInstanceState)
-
-        if (auth.currentUser == null) {
-            auth.signInAnonymously()
-        }
 
         setContent {
             MVIAppTheme {
@@ -41,10 +38,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        val currentUser = auth.currentUser
-        if (currentUser == null) {
-            guestAuth()
-        }
     }
 
     private fun initSplashScreen() {
@@ -54,19 +47,9 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { keepOnScreen }
 
         lifecycleScope.launch {
-            delay(2000)
+            delay(2000.milliseconds)
             keepOnScreen = false
         }
-    }
-
-    private fun guestAuth() {
-        auth.signInAnonymously()
-            .addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    val user = auth.currentUser
-                    // TODO : Analytics
-                }
-            }
     }
 }
 

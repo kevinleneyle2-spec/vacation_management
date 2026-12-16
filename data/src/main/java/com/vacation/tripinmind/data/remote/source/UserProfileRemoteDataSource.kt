@@ -7,5 +7,5 @@ import kotlinx.coroutines.flow.Flow
 interface UserProfileRemoteDataSource {
     suspend fun getUserProfileByShareCode(shareCode: String) : UserProfileDto?
     suspend fun getUserProfilesByUid(uid: String): List<UserProfileDto>
-    suspend fun addUserProfile(newCode: String, data: Map<String, String>)
+    suspend fun addUserProfile(newCode: String, data: Map<String, Any?>)
 }

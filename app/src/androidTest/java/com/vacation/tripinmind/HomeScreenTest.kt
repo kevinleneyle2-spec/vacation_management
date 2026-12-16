@@ -11,8 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.vacation.tripinmind.data.local.model.VacationEntity
-import com.vacation.tripinmind.home.model.VacationUiViewState
+import com.vacation.tripinmind.home.model.HomeUiState
 import com.vacation.tripinmind.home.ui.HomeScreenContent
 import com.vacation.tripinmind.model.Vacation
 import com.vacation.tripinmind.ui.theme.MVIAppTheme
@@ -53,7 +52,7 @@ class HomeScreenTest {
         composeTestRule.setContent {
             MVIAppTheme {
                 HomeScreenContent(
-                    vacationUiState = VacationUiViewState(),
+                    vacationUiState = HomeUiState(),
                     onDeleteVacation = {},
                     onArchiveVacation = {},
                     onToggleShowFilterVacations = {},
@@ -75,7 +74,7 @@ class HomeScreenTest {
         composeTestRule.setContent {
             MVIAppTheme {
                 HomeScreenContent(
-                    vacationUiState = VacationUiViewState(vacations = listOf(fakeVacation)),
+                    vacationUiState = HomeUiState(vacations = listOf(fakeVacation)),
                     onDeleteVacation = {}, onArchiveVacation = {},
                     onToggleShowFilterVacations = {},
                     onShowQrcode = {},
@@ -93,7 +92,7 @@ class HomeScreenTest {
     @Test
     fun vacation_archived_button_works() {
         val uiState = mutableStateOf(
-            VacationUiViewState(vacations = listOf(fakeVacation))
+            HomeUiState(vacations = listOf(fakeVacation))
         )
 
         composeTestRule.setContent {
@@ -146,7 +145,7 @@ class HomeScreenTest {
     @Test
     fun vacation_shared_button_works() {
         val uiState = mutableStateOf(
-            VacationUiViewState(vacations = listOf(fakeVacation))
+            HomeUiState(vacations = listOf(fakeVacation))
         )
 
         composeTestRule.setContent {
@@ -179,14 +178,14 @@ class HomeScreenTest {
     @Test
     fun vacation_delete_button_works() {
         val uiState = mutableStateOf(
-            VacationUiViewState(vacations = listOf(fakeVacation))
+            HomeUiState(vacations = listOf(fakeVacation))
         )
 
         composeTestRule.setContent {
             MVIAppTheme {
                 HomeScreenContent(
                     vacationUiState = uiState.value,
-                    onDeleteVacation = { uiState.value = VacationUiViewState() },
+                    onDeleteVacation = { uiState.value = HomeUiState() },
                     onArchiveVacation = {},
                     onToggleShowFilterVacations = {},
                     onShowQrcode = {},

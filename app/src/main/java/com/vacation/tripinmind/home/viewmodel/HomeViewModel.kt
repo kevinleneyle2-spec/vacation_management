@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.vacation.tripinmind.home.intent.VacationIntent
+import com.vacation.tripinmind.home.intent.HomeIntent
 import com.vacation.tripinmind.home.model.VacationFilter
-import com.vacation.tripinmind.home.model.VacationUiViewState
+import com.vacation.tripinmind.home.model.HomeUiState
 import com.vacation.tripinmind.model.Vacation
 import com.vacation.tripinmind.mviapp.util.UiText
 import com.vacation.tripinmind.repository.UserProfileRepository
@@ -27,13 +27,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val vacationRepository: VacationRepository,
     private val userProfileRepository: UserProfileRepository,
+    private val vacationRepository: VacationRepository,
     private val firebaseAuth: FirebaseAuth,
     private val crashlytics: FirebaseCrashlytics
 ) : ViewModel() {
 
-    private val _internalState = MutableStateFlow(VacationUiViewState())
+    private val _internalState = MutableStateFlow(HomeUiState())
 
     private val _homeUiEvent = Channel<UiEvent>(Channel.BUFFERED)
     val homeUiEvent = _homeUiEvent.receiveAsFlow()
@@ -47,9 +47,16 @@ class HomeViewModel @Inject constructor(
 
     init {
         firebaseAuth.addAuthStateListener(authStateListener)
+        viewModelScope.launch {
+            userProfileRepository.getItemById(firebaseAuth.currentUser?.uid ?: "")?.let {
+                _internalState.update { state ->
+                    state.copy(userProfile = it)
+                }
+            }
+        }
     }
 
-    val vacationState: StateFlow<VacationUiViewState> = combine(
+    val vacationState: StateFlow<HomeUiState> = combine(
         vacationRepository.observeVacations(),
         vacationRepository.getSharedVacationsFlow(),
         _internalState
@@ -71,7 +78,7 @@ class HomeViewModel @Inject constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = VacationUiViewState(isLoading = true)
+        initialValue = HomeUiState(isLoading = true)
     )
 
     private fun deleteVacation(vacationDto: Vacation) {
@@ -101,38 +108,11 @@ class HomeViewModel @Inject constructor(
         _internalState.update { it.copy(selectedFilter = selectedFilter) }
     }
 
-    fun handleIntent(vacationIntent: VacationIntent) {
+    fun handleIntent(vacationIntent: HomeIntent) {
         when (vacationIntent) {
-            is VacationIntent.DeleteVacation -> deleteVacation(vacationIntent.vacationDto)
-            is VacationIntent.ArchiveVacation -> archiveVacation(vacationIntent.vacationDto)
-            is VacationIntent.ToggleShowVacationFilter -> toggleShowArchived(vacationIntent.vacationFilter)
-            is VacationIntent.CreateShareCode -> createShareCode()
-        }
-    }
-
-    private fun createShareCode() {
-        viewModelScope.launch {
-            userProfileRepository.insertItem()
-                .onSuccess { shareCode ->
-                    shareCode?.let { code ->
-                        _internalState.update {
-                            it.copy(
-                                shareCode = code
-                            )
-                        }
-
-                        // Init Crashlytics
-                        firebaseAuth.uid?.let {
-                            crashlytics.setUserId(it)
-                        }
-                    }
-                }
-                .onFailure {
-                    it.message?.let { message ->
-                        _homeUiEvent.send(UiEvent.ShowSnackbar(UiText.DynamicString(message)))
-                    }
-                }
-
+            is HomeIntent.DeleteVacation -> deleteVacation(vacationIntent.vacationDto)
+            is HomeIntent.ArchiveVacation -> archiveVacation(vacationIntent.vacationDto)
+            is HomeIntent.ToggleShowVacationFilter -> toggleShowArchived(vacationIntent.vacationFilter)
         }
     }
 

@@ -40,12 +40,15 @@ class UserProfileRepositoryImpl @Inject constructor(
     override suspend fun getItemById(uuid: String): UserProfile? =
         userProfileDao.getItemById(uuid)?.toDomain()
 
-    override suspend fun insertItem(): Result<String?> {
+    override suspend fun insertItem(
+        username: String,
+        email: String
+    ): Result<UserProfile?> {
         val uid = firebaseAuth.currentUser?.uid ?: return Result.success(null)
 
         val localProfile = userProfileDao.getItemById(uid)
         if (localProfile != null) {
-            return Result.success(localProfile.shareCode)
+            return Result.success(localProfile.toDomain())
         }
 
         return try {
@@ -55,20 +58,42 @@ class UserProfileRepositoryImpl @Inject constructor(
                 val doc = shareCodeVacation.first()
                 val code = doc.shareCode
 
-                val profile = UserProfileEntity(uuid = uid, shareCode = code)
+                val profile = UserProfileEntity(
+                    uuid = uid,
+                    username = username,
+                    email = email,
+                    photoUrl = null,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    shareCode = code)
                 userProfileDao.insertItem(profile)
-                Result.success(code)
+                Result.success(profile.toDomain())
             } else {
                 val newCode = ShareCodeGenerator.generate()
 
                 val data = mapOf(
                     "uuid" to uid,
+                    "username" to username,
+                    "email" to email,
+                    "photoUrl" to null,
+                    "createdAt" to System.currentTimeMillis(),
+                    "updatedAt" to System.currentTimeMillis(),
                     "shareCode" to newCode
                 )
 
+                val userProfileEntity = UserProfileEntity(
+                    uuid = uid,
+                    username = username,
+                    email = email,
+                    photoUrl = null,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    shareCode = newCode
+                )
+
                 remoteDataSource.addUserProfile(newCode, data)
-                userProfileDao.insertItem(UserProfileEntity(uuid = uid, shareCode = newCode))
-                Result.success(newCode)
+                userProfileDao.insertItem(userProfileEntity)
+                Result.success(userProfileEntity.toDomain())
             }
         } catch (e: CancellationException) {
             throw e

@@ -9,19 +9,16 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.vacation.tripinmind.data.local.interfaces.UserProfileDao
-import com.vacation.tripinmind.data.local.interfaces.VacationDao
 import com.vacation.tripinmind.data.local.model.UserProfileEntity
 import com.vacation.tripinmind.data.local.model.VacationEntity
 import com.vacation.tripinmind.data.mapper.toDomain
-import com.vacation.tripinmind.data.mapper.toDto
 import com.vacation.tripinmind.data.repository.UserProfileRepositoryImpl
-import com.vacation.tripinmind.home.intent.VacationIntent
+import com.vacation.tripinmind.home.intent.HomeIntent
 import com.vacation.tripinmind.home.model.VacationFilter
 import com.vacation.tripinmind.home.viewmodel.HomeViewModel
 import com.vacation.tripinmind.repository.VacationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -139,7 +136,7 @@ class HomeViewModelTest {
         backgroundScope.launch { viewModel.vacationState.collect {} }
         whenever(userProfileRepository.insertItem()).thenReturn(Result.success("123-456-123-456"))
 
-        viewModel.handleIntent(VacationIntent.CreateShareCode)
+        viewModel.handleIntent(HomeIntent.CreateShareCode)
         advanceUntilIdle()
 
         verify(mockFirebaseCrashlytics).setUserId("12345")
@@ -164,7 +161,7 @@ class HomeViewModelTest {
 
         assertThat(viewModel.vacationState.value.vacations).hasSize(1)
 
-        viewModel.handleIntent(VacationIntent.DeleteVacation(fakeVacation.toDomain()))
+        viewModel.handleIntent(HomeIntent.DeleteVacation(fakeVacation.toDomain()))
         advanceUntilIdle()
 
         verify(vacationRepository).deleteItem(fakeVacation.toDomain())
@@ -178,7 +175,7 @@ class HomeViewModelTest {
         val state = viewModel.vacationState.value
         assertThat(state.vacations).hasSize(1)
 
-        viewModel.handleIntent(VacationIntent.ArchiveVacation(fakeVacation.toDomain()))
+        viewModel.handleIntent(HomeIntent.ArchiveVacation(fakeVacation.toDomain()))
         advanceUntilIdle()
 
         verify(vacationRepository).updateItem(fakeVacation.copy(isArchived = true).toDomain())
@@ -193,14 +190,14 @@ class HomeViewModelTest {
 
         assertThat(state.selectedFilter).isEqualTo(VacationFilter.PROJECTS)
 
-        viewModel.handleIntent(VacationIntent.ToggleShowVacationFilter(VacationFilter.SHARED))
+        viewModel.handleIntent(HomeIntent.ToggleShowVacationFilter(VacationFilter.SHARED))
         advanceUntilIdle()
 
         state = viewModel.vacationState.value
 
         assertThat(state.selectedFilter).isEqualTo(VacationFilter.SHARED)
 
-        viewModel.handleIntent(VacationIntent.ToggleShowVacationFilter(VacationFilter.ARCHIVED))
+        viewModel.handleIntent(HomeIntent.ToggleShowVacationFilter(VacationFilter.ARCHIVED))
         advanceUntilIdle()
 
         state = viewModel.vacationState.value
@@ -216,7 +213,7 @@ class HomeViewModelTest {
         var state = viewModel.vacationState.value
         assertThat(state.shareCode).isEmpty()
 
-        viewModel.handleIntent(VacationIntent.CreateShareCode)
+        viewModel.handleIntent(HomeIntent.CreateShareCode)
         advanceUntilIdle()
 
         state = viewModel.vacationState.value

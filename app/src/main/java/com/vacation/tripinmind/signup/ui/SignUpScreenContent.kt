@@ -46,12 +46,16 @@ import androidx.compose.ui.unit.dp
 import com.vacation.tripinmind.R
 import com.vacation.tripinmind.ui.theme.MVIAppTheme
 
+private const val MAX_USERNAME_LENGTH = 30
+private const val MAX_EMAIL_LENGTH = 40
+private const val MAX_PASSWORD_LENGTH = 30
+
 @Composable
 fun SignUpScreenContent(
     onSignUpClick: (String, String, String) -> Unit,
     onLoginClick: () -> Unit
 ) {
-    Column() {
+    Column {
         HeaderSection()
 
         ContentSection(
@@ -114,17 +118,21 @@ fun ContentSection(
     ) {
         OutlinedTextField(
             value = usernameValue,
-            onValueChange = { usernameValue = it },
+            onValueChange = { newValue ->
+                if (newValue.length <= MAX_USERNAME_LENGTH) {
+                    usernameValue = newValue
+                }
+            },
             label = { Text(stringResource(R.string.signup_username_label)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Person, null)
             },
             trailingIcon = {
                 if (usernameValue.isNotEmpty()) {
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { usernameValue = "" }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear login email"
+                            contentDescription = "Clear username"
                         )
                     }
                 }
@@ -138,14 +146,18 @@ fun ContentSection(
 
         OutlinedTextField(
             value = emailValue,
-            onValueChange = { emailValue = it },
+            onValueChange = { newValue ->
+                if (newValue.length <= MAX_EMAIL_LENGTH) {
+                    emailValue = newValue
+                }
+            },
             label = { Text(stringResource(R.string.signup_email_label)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Email, null)
             },
             trailingIcon = {
                 if (emailValue.isNotEmpty()) {
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { emailValue = "" }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = "Clear login email"
@@ -165,7 +177,11 @@ fun ContentSection(
 
         OutlinedTextField(
             value = passwordValue,
-            onValueChange = { passwordValue = it },
+            onValueChange = { newValue ->
+                if (newValue.length <= MAX_PASSWORD_LENGTH) {
+                    passwordValue = newValue
+                }
+            },
             label = { Text(stringResource(R.string.signup_password_label)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Lock, null)
@@ -215,7 +231,7 @@ fun ContentSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp),
-            shape = RoundedCornerShape(50.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
             )
@@ -242,7 +258,7 @@ fun ContentSection(
 @Preview(showBackground = true)
 @Composable
 fun SignUpScreenPreview() {
-    MVIAppTheme() {
+    MVIAppTheme {
         SignUpScreenContent(
             onSignUpClick = { _, _, _ -> },
             onLoginClick = {}

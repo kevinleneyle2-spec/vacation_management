@@ -48,13 +48,14 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.vacation.tripinmind.R
 import com.vacation.tripinmind.home.model.VacationFilter
-import com.vacation.tripinmind.home.model.VacationUiViewState
+import com.vacation.tripinmind.home.model.HomeUiState
+import com.vacation.tripinmind.model.UserProfile
 import com.vacation.tripinmind.model.Vacation
 import com.vacation.tripinmind.ui.theme.MVIAppTheme
 
 @Composable
 fun HomeScreenContent(
-    vacationUiState: VacationUiViewState,
+    vacationUiState: HomeUiState,
     onDeleteVacation: (Vacation) -> Unit,
     onArchiveVacation: (Vacation) -> Unit,
     onToggleShowFilterVacations: (vacationFilter: VacationFilter) -> Unit,
@@ -390,7 +391,7 @@ fun HomeScreenContent(
                             Text(
                                 text = stringResource(
                                     R.string.homescreen_share_code_text,
-                                    vacationUiState.shareCode
+                                    vacationUiState.userProfile?.shareCode ?: ""
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
@@ -399,19 +400,21 @@ fun HomeScreenContent(
                             )
                         }
 
-                        IconButton(
-                            onClick = { onShowQrcode() },
-                            enabled = vacationUiState.shareCode.isNotBlank(),
-                            modifier = Modifier
-                                .size(56.dp)
-                                .background(Color.Transparent)
-                                .testTag("qrcodeButton")
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.qrcode_ico),
-                                contentDescription = "qrcode",
-                                modifier = Modifier.size(40.dp)
-                            )
+                        vacationUiState.userProfile?.shareCode?.let {
+                            IconButton(
+                                onClick = { onShowQrcode() },
+                                enabled = it.isNotBlank(),
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .background(Color.Transparent)
+                                    .testTag("qrcodeButton")
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.qrcode_ico),
+                                    contentDescription = "qrcode",
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -425,7 +428,7 @@ fun HomeScreenContent(
 fun HomeScreenPreview() {
     MVIAppTheme {
         HomeScreenContent(
-            vacationUiState = VacationUiViewState(
+            vacationUiState = HomeUiState(
                 vacations = listOf(
                     Vacation(
                         id = "1",
@@ -442,7 +445,11 @@ fun HomeScreenPreview() {
                 ),
                 isLoading = false,
                 selectedFilter = VacationFilter.PROJECTS,
-                shareCode = "123-456-123-456"
+                userProfile = UserProfile(
+                    username = "John Doe",
+                    email = "john.c.calhoun@examplepetstore.com",
+                    shareCode = "123-456-123-456"
+                )
             ),
             onDeleteVacation = {},
             onArchiveVacation = {},
@@ -459,7 +466,7 @@ fun HomeScreenPreview() {
 fun HomeScreenSharedPreview() {
     MVIAppTheme {
         HomeScreenContent(
-            vacationUiState = VacationUiViewState(
+            vacationUiState = HomeUiState(
                 vacations = listOf(),
                 sharedVacations = listOf(
                     Vacation(
@@ -477,7 +484,11 @@ fun HomeScreenSharedPreview() {
                 ),
                 isLoading = false,
                 selectedFilter = VacationFilter.SHARED,
-                shareCode = "123-456-123-456"
+                userProfile = UserProfile(
+                    username = "John Doe",
+                    email = "john.c.calhoun@examplepetstore.com",
+                    shareCode = "123-456-123-456"
+                )
             ),
             onDeleteVacation = {},
             onArchiveVacation = {},
@@ -494,12 +505,16 @@ fun HomeScreenSharedPreview() {
 fun HomeScreenEmptyPreview() {
     MVIAppTheme {
         HomeScreenContent(
-            vacationUiState = VacationUiViewState(
+            vacationUiState = HomeUiState(
                 vacations = listOf(
                 ),
                 isLoading = false,
                 selectedFilter = VacationFilter.PROJECTS,
-                shareCode = "123-456-123-456"
+                userProfile = UserProfile(
+                    username = "John Doe",
+                    email = "john.c.calhoun@examplepetstore.com",
+                    shareCode = "123-456-123-456"
+                )
             ),
             onDeleteVacation = {},
             onArchiveVacation = {},

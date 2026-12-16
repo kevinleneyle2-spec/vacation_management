@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
+import com.google.firebase.auth.FirebaseAuth
 import com.vacation.tripinmind.details.ui.DetailsScreen
 import com.vacation.tripinmind.home.ui.HomeScreen
 import com.vacation.tripinmind.login.ui.LoginScreen
@@ -44,7 +45,18 @@ object VacationCreationGraph
 
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = LoginRoute) {
+    val auth = FirebaseAuth.getInstance()
+    val user = auth.currentUser
+
+    val startDestination = remember {
+        if (user != null && !user.isAnonymous) {
+            HomeRoute
+        } else {
+            LoginRoute
+        }
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
         composable<LoginRoute> {
             LoginScreen(
                 onHomeClick = { navController.navigate(HomeRoute) },
@@ -54,7 +66,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
         composable<SignUpRoute> {
             SignUpScreen(
-                onSignUpClick = { navController.navigate(HomeRoute) },
+                onHomeClick = { navController.navigate(HomeRoute) },
                 onLoginClick = { navController.popBackStack() }
             )
         }

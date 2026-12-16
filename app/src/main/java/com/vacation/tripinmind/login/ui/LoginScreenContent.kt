@@ -2,8 +2,6 @@ package com.vacation.tripinmind.login.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +21,7 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,13 +51,16 @@ import com.vacation.tripinmind.R
 import com.vacation.tripinmind.ui.theme.MVIAppTheme
 import com.vacation.tripinmind.util.RoundedCheckbox
 
+private const val MAX_EMAIL_LENGTH = 40
+private const val MAX_PASSWORD_LENGTH = 30
+
 @Composable
 fun LoginScreenContent(
-    onHomeClick: () -> Unit = {},
+    onLoginClick: (String, String) -> Unit = { _, _ -> },
     onSignUpClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onGuestClick: () -> Unit = {}
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -69,8 +71,9 @@ fun LoginScreenContent(
             HeaderSection()
 
             ContentSection(
-                onHomeClick = onHomeClick,
-                onSignUpClick = onSignUpClick
+                onLoginClick = onLoginClick,
+                onSignUpClick = onSignUpClick,
+                onGuestClick = onGuestClick
             )
 
         }
@@ -106,13 +109,13 @@ private fun HeaderSection() {
 
 @Composable
 private fun ContentSection(
-    onHomeClick: () -> Unit = {},
-    onSignUpClick: () -> Unit = {}
+    onLoginClick: (String, String) -> Unit = { _, _ -> },
+    onSignUpClick: () -> Unit = {},
+    onGuestClick: () -> Unit = {}
 ) {
     var emailValue by remember { mutableStateOf("") }
     var passwordValue by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    val isButtonEnabled = false
 
     Column(
         modifier = Modifier
@@ -123,14 +126,18 @@ private fun ContentSection(
     ) {
         OutlinedTextField(
             value = emailValue,
-            onValueChange = { emailValue = it },
+            onValueChange = { newValue ->
+                if (newValue.length <= MAX_EMAIL_LENGTH) {
+                    emailValue = newValue
+                }
+            },
             label = { Text(stringResource(R.string.login_email_label)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Email, null)
             },
             trailingIcon = {
                 if (emailValue.isNotEmpty()) {
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { emailValue = "" }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = "Clear login email"
@@ -148,7 +155,11 @@ private fun ContentSection(
 
         OutlinedTextField(
             value = passwordValue,
-            onValueChange = { passwordValue = it },
+            onValueChange = { newValue ->
+                if (newValue.length <= MAX_PASSWORD_LENGTH) {
+                    passwordValue = newValue
+                }
+            },
             label = { Text(stringResource(R.string.login_password_label)) },
             leadingIcon = {
                 Icon(Icons.Outlined.Lock, null)
@@ -215,47 +226,32 @@ private fun ContentSection(
 
         Spacer(Modifier.height(36.dp))
 
-        Box(
-            contentAlignment = Alignment.Center,
+        Button(
+            onClick = {
+                onLoginClick(emailValue, passwordValue)
+            },
+            enabled = emailValue.isNotBlank() &&
+                    passwordValue.length >= 8,
             modifier = Modifier
                 .fillMaxWidth()
-                .wrapContentHeight()
-                .clickable { onHomeClick() }
+                .heightIn(min = 44.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+            )
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        if (isButtonEnabled)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                    )
-                    .then(
-                        if (isButtonEnabled) {
-                            Modifier.clickable {
-                            }
-                        } else
-                            Modifier
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.login_login_button),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-            }
+            Text(
+                text = stringResource(R.string.login_login_button),
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
         }
 
         Spacer(Modifier.height(16.dp))
 
         OutlinedButton(
-            onClick = { onHomeClick() },
+            onClick = { onGuestClick() },
             modifier = Modifier
                 .fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),

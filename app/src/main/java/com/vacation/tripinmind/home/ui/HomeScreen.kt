@@ -34,11 +34,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vacation.tripinmind.R
-import com.vacation.tripinmind.home.intent.VacationIntent
+import com.vacation.tripinmind.home.intent.HomeIntent
 import com.vacation.tripinmind.util.UiEvent
 import com.vacation.tripinmind.home.viewmodel.HomeViewModel
 import com.vacation.tripinmind.model.Vacation
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,19 +63,14 @@ fun HomeScreen(
                 is UiEvent.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(event.message.asString(context))
                 }
+                else -> {}
             }
-        }
-    }
-
-    LaunchedEffect(isLoggedIn) {
-        if (isLoggedIn) {
-            viewModel.handleIntent(VacationIntent.CreateShareCode)
         }
     }
 
     LaunchedEffect(archiveMessageResId) {
         if (archiveMessageResId != null) {
-            delay(2000)
+            delay(2000.milliseconds)
             archiveMessageResId = null
         }
     }
@@ -86,7 +82,7 @@ fun HomeScreen(
     if (showQrcodeSheet) {
         QrcodeBottomSheet(
             onDismiss = { showQrcodeSheet = false },
-            qrcode = vacationUiState.shareCode,
+            qrcode = vacationUiState.userProfile?.shareCode ?: "",
             sheetState = sheetState
         )
     }
@@ -97,7 +93,7 @@ fun HomeScreen(
             confirmButton = {
                 TextButton(onClick = {
                     vacationToDelete?.let {
-                        viewModel.handleIntent(VacationIntent.DeleteVacation(it))
+                        viewModel.handleIntent(HomeIntent.DeleteVacation(it))
                     }
                     vacationToDelete = null
                 }) {
@@ -144,12 +140,12 @@ fun HomeScreen(
                     vacationToDelete = vacation
                 },
                 onArchiveVacation = { vacation ->
-                    viewModel.handleIntent(VacationIntent.ArchiveVacation(vacation))
+                    viewModel.handleIntent(HomeIntent.ArchiveVacation(vacation))
                     archiveMessageResId =
                         if (vacation.isArchived) R.string.homescreen_unarchive_message else R.string.homescreen_archive_message
                 },
                 onToggleShowFilterVacations = { vacationFilter ->
-                    viewModel.handleIntent(VacationIntent.ToggleShowVacationFilter(vacationFilter))
+                    viewModel.handleIntent(HomeIntent.ToggleShowVacationFilter(vacationFilter))
                 },
                 onVacationDetailsClick = onVacationDetailsClick,
                 onAddVacationClick = onAddVacationClick,

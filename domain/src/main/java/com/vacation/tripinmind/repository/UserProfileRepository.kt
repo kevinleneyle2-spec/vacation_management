@@ -7,5 +7,5 @@ interface UserProfileRepository {
 
     suspend fun getItemByCode(shareCode: String): Result<UserProfile?>
 
-    suspend fun insertItem(): Result<String?>
+    suspend fun insertItem(username: String, email: String): Result<UserProfile?>
 }
